@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.zip
+*.gguf
+*.safetensors
+*.bin
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

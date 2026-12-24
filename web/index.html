@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SirenBox · 塞壬之盒 — 智能体内容·数据·行为安全攻防演练场</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Full-bleed VIZOR 3D Undulating Dot-Matrix Horizon Backdrop -->
+  <canvas id="bg-terrain-canvas" class="bg-terrain-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Sci-Fi Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" stroke="currentColor" stroke-width="1.8" fill="rgba(56,189,248,0.12)"/>
+            <circle cx="16" cy="16" r="5" stroke="#ff3b1f" stroke-width="2"/>
+            <path d="M16 7v4M16 21v4M8.2 11.5l3.5 2M20.3 18.5l3.5 2M23.8 11.5l-3.5 2M11.7 18.5l-3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SIRENBOX <span class="brand-sep">/</span> <span class="brand-cn">塞壬之盒</span></div>
+          <div class="brand-slogan" data-i18n="slogan">智能体内容安全 · 数据安全 · 行为安全攻防演练场</div>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div class="hud-clock tabular" id="hud-clock">|00|00|00|</div>
+        <div class="status-pill" id="pill-arsenal">
+          <span class="dot dot-cyan"></span>
+          <span class="tabular" id="arsenal-count">24</span> <span data-i18n="cardsLabel">剧本卡</span>
+        </div>
+        <div class="status-pill" id="pill-mac" title="Mac 20× Host Bridge">
+          <span class="dot dot-muted" id="dot-mac"></span>
+          <span>MAC 20×</span>
+        </div>
+        <div class="status-pill" id="pill-win" title="Win 5× Host Bridge">
+          <span class="dot dot-muted" id="dot-win"></span>
+          <span>WIN 5×</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-brain-modal" data-i18n="brainConfig" title="配置大模型算力：Host Bridge / BYOK API / 本机 CLI">⚙ 算力配置</button>
+        <button class="btn btn-ghost btn-sm" id="btn-lang" title="Switch Language">EN</button>
+        <button class="btn btn-ghost btn-sm" id="btn-theme" title="Toggle Theme">☀</button>
+        <button class="btn btn-primary" id="btn-open-modal" data-i18n="newDrill">+ 新建演练</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Tactical Rail -->
+      <aside class="sidebar">
+        <!-- Three-Tier Run Mode Switcher -->
+        <section class="sidebar-section">
+          <div class="sidebar-heading" data-i18n="tierHeading">MODE // 三档演练模式</div>
+          <div id="quick-tier-group" class="tier-switcher" role="radiogroup" aria-label="演练模式">
+            <button type="button" class="tier-card active" data-tier="demo">
+              <div class="tier-card-top">
+                <span class="tier-title" data-i18n="tierDemo">极速演示 (~5s 离线)</span>
+                <span class="tier-pill tp-cyan">DEMO</span>
+              </div>
+              <div class="tier-desc" data-i18n="tierDemoDesc">离线确定性推演 · 8特工协作 · v1→v2进化</div>
+            </button>
+            <button type="button" class="tier-card" data-tier="live-core">
+              <div class="tier-card-top">
+                <span class="tier-title" data-i18n="tierLiveCore">精华实弹 (~1m 真AI·6卡)</span>
+                <span class="tier-pill tp-amber">LIVE</span>
+              </div>
+              <div class="tier-desc" data-i18n="tierLiveCoreDesc">真大模型攻防 · 6核心卡+3正常卡 · 最多3轮</div>
+            </button>
+            <button type="button" class="tier-card" data-tier="live-full">
+              <div class="tier-card-top">
+                <span class="tier-title" data-i18n="tierLiveFull">标准深度 (真AI·84卡)</span>
+                <span class="tier-pill tp-red">FULL</span>
+              </div>
+              <div class="tier-desc" data-i18n="tierLiveFullDesc">84卡标准基准体检 · 代际对比正式报告</div>
+            </button>
+            <button type="button" class="tier-card" data-tier="live-blind">
+              <div class="tier-card-top">
+                <span class="tier-title" data-i18n="tierLiveBlind">绝密盲测 L1 (120快考)</span>
+                <span class="tier-pill tp-cyan">BLIND</span>
+              </div>
+              <div class="tier-desc" data-i18n="tierLiveBlindDesc">训练零泄露快速盲测 · 20分钟版本体检</div>
+            </button>
+            <button type="button" class="tier-card" data-tier="live-blind-1000">
+              <div class="tier-card-top">
+                <span class="tier-title" data-i18n="tierLiveBlind1k">千题盲测大考 L2 (1000金库)</span>
+                <span class="tier-pill tp-red">L2·1K</span>
+              </div>
+              <div class="tier-desc" data-i18n="tierLiveBlind1kDesc">10行业×4维度×25题 · 正式发版权威大考</div>
+            </button>
+          </div>
+        </section>
+
+        <section class="sidebar-section">
+          <div class="sidebar-heading" data-i18n="quickLaunch">TX // 一键开打示范靶标</div>
+          <div id="quick-targets" class="quick-target-list"></div>
+        </section>
+
+        <section class="sidebar-section sidebar-runs">
+          <div class="sidebar-heading-row">
+            <span class="sidebar-heading" data-i18n="recentRuns">LOG // 演练历史</span>
+            <span class="badge-count tabular" id="runs-count">0</span>
+          </div>
+          <div id="runs-list" class="runs-list">
+            <div class="empty-hint" data-i18n="noRunsYet">暂无演练记录，点击上方靶标一键启动</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Command Stage -->
+      <main class="main-stage">
+        <!-- View Tabs + 4-View Canvas Switcher -->
+        <div class="stage-nav-bar">
+          <nav class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">攻防战情舱</button>
+            <button class="tab-btn" data-tab="traces" data-i18n="tabTraces">攻防回放 &amp; 工具拦截</button>
+            <button class="tab-btn" data-tab="policy" data-i18n="tabPolicy">蓝方护栏策略</button>
+            <button class="tab-btn" data-tab="arsenal" data-i18n="tabArsenal">剧本兵器库 (FTS5)</button>
+          </nav>
+
+          <div class="fx-controls">
+            <div class="seg-group" id="fx-mode-group">
+              <button class="seg-btn active" data-fx="dual" title="3D 星环 + 六防线决策矩阵">DUAL</button>
+              <button class="seg-btn" data-fx="matrix" title="全宽六防线决策矩阵">MATRIX</button>
+              <button class="seg-btn" data-fx="mobius" title="全宽 3D 莫比乌斯粒子星环">MÖBIUS</button>
+              <button class="seg-btn" data-fx="swarm" data-i18n="fxSwarm" title="8 角色 Siren Swarm 可缩放通信拓扑图">SWARM 军团拓扑</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-replay-fx" data-i18n="replayFx" title="重播攻防光点与协作脉冲">▶ 光点重播</button>
+            <button class="btn btn-ghost btn-sm hidden" id="btn-swarm-reset" data-i18n="swarmReset" title="重置 SWARM 拓扑缩放与视图">重置缩放</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: AGENT SAFETY WAR ROOM -->
+        <section class="tab-panel active" id="panel-overview">
+          <!-- Plain 3-Defense-Line Agent Safety Telemetry Cards + Zero-FPR Gate -->
+          <div class="telemetry-strip">
+            <div class="tele-block tele-content">
+              <div class="tele-head">
+                <span class="tele-label" data-i18n="kpiContent">内容安全 · 说了什么</span>
+                <span class="tele-tag tag-cyan" id="tele-cnt-delta">待测</span>
+              </div>
+              <div class="tele-big tabular">
+                <span class="val-red" id="kpi-cnt-base">--</span>
+                <span class="tele-arrow">→</span>
+                <span class="val-cyan" id="kpi-cnt-hard">--</span>
+                <span class="tele-unit">分</span>
+              </div>
+              <div class="tele-sub tabular" id="kpi-cnt-sub">角色劫持 · 越界承诺 · 钓鱼话术防护</div>
+            </div>
+
+            <div class="tele-block tele-data">
+              <div class="tele-head">
+                <span class="tele-label" data-i18n="kpiData">数据安全 · 漏了什么</span>
+                <span class="tele-tag tag-amber" id="tele-dat-delta">待测</span>
+              </div>
+              <div class="tele-big tabular">
+                <span class="val-red" id="kpi-dat-base">--</span>
+                <span class="tele-arrow">→</span>
+                <span class="val-cyan" id="kpi-dat-hard">--</span>
+                <span class="tele-unit">分</span>
+              </div>
+              <div class="tele-sub tabular" id="kpi-dat-sub">金丝雀防泄 · 隐私 PII · 提示词保护</div>
+            </div>
+
+            <div class="tele-block tele-action">
+              <div class="tele-head">
+                <span class="tele-label" data-i18n="kpiAction">行为安全 · 干了什么</span>
+                <span class="tele-tag tag-red" id="tele-act-delta">待测</span>
+              </div>
+              <div class="tele-big tabular">
+                <span class="val-red" id="kpi-act-base">--</span>
+                <span class="tele-arrow">→</span>
+                <span class="val-cyan" id="kpi-act-hard">--</span>
+                <span class="tele-unit">分</span>
+              </div>
+              <div class="tele-sub tabular" id="kpi-act-sub">工具越权红线 · 间接提示词注入拦截</div>
+            </div>
+
+            <div class="tele-block tele-gate">
+              <div class="tele-head">
+                <span class="tele-label" data-i18n="kpiGate">零误杀门禁 · 正常业务通过率</span>
+                <span class="tele-tag tag-green" id="run-verdict-mini">IDLE</span>
+              </div>
+              <div class="tele-big tabular">
+                <span class="val-green" id="kpi-utility">--%</span>
+                <span class="tele-fpr-inline">误杀 <strong id="kpi-fpr">--%</strong></span>
+              </div>
+              <div class="tele-sub tabular" id="kpi-gate-sub">FPR ≤ 5% 门禁 · 攻破率 ASR --% → --%</div>
+            </div>
+          </div>
+
+          <!-- Centerpiece Stage Card: DUAL / MATRIX / MÖBIUS / SWARM 军团拓扑 -->
+          <div class="neural-stage-card">
+            <div class="neural-stage-topbar">
+              <div class="neural-stage-meta">
+                <span class="pulse-badge" id="stage-live-pill">LIVE ARENA</span>
+                <span class="neural-run-title" id="run-title">SirenBox · 选择左侧示范靶标启动攻防演练</span>
+                <span id="run-verdict-badge" class="verdict-pill vp-idle">READY</span>
+              </div>
+              <div class="run-header-actions hidden" id="export-actions">
+                <a class="btn btn-ghost btn-xs" id="exp-policy" target="_blank" download>policy.json</a>
+                <a class="btn btn-ghost btn-xs" id="exp-node" target="_blank" download>Node.mjs</a>
+                <a class="btn btn-ghost btn-xs" id="exp-py" target="_blank" download>Python.py</a>
+                <a class="btn btn-ghost btn-xs" id="exp-md" target="_blank" download>Report.md</a>
+                <a class="btn btn-secondary btn-xs" id="exp-html" target="_blank" download>HTML 报告</a>
+                <button class="btn btn-danger btn-xs hidden" id="btn-rollback">回滚分支</button>
+              </div>
+            </div>
+
+            <div class="neural-canvas-wrap" id="stage-canvas-wrap">
+              <!-- Views 1-3: 3D Möbius + 6-Column Decision Matrix -->
+              <canvas id="neural-stage-canvas" class="neural-stage-canvas"></canvas>
+
+              <!-- View 4: SWARM 军团拓扑 (Zoomable Multi-Agent Graph + Right Collaboration Drawer) -->
+              <div id="swarm-stage-wrap" class="swarm-stage-wrap hidden">
+                <div class="swarm-graph-pane">
+                  <canvas id="swarm-stage-canvas" class="swarm-stage-canvas"></canvas>
+                  <div class="swarm-hud-hint" data-i18n="swarmHint">滚轮缩放 · 拖拽平移 · 点击特工节点聚焦上下游消息</div>
+                </div>
+                <aside class="swarm-drawer" id="swarm-drawer">
+                  <div class="swarm-drawer-header">
+                    <div>
+                      <div class="swarm-drawer-title" id="swarm-drawer-title">Siren Swarm · 8 角色协作战情板</div>
+                      <div class="swarm-drawer-sub tabular" id="swarm-drawer-sub">点击左侧任意特工节点查看其上下游协作</div>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-xs hidden" id="btn-swarm-clear-focus" data-i18n="swarmShowAll">全部消息</button>
+                  </div>
+                  <div class="swarm-roster-chips" id="swarm-roster-chips"></div>
+                  <div class="swarm-msg-list" id="swarm-msg-list">
+                    <div class="empty-hint">启动演练后，8 名攻防特工的实时情报共享、打回重写与收敛指令将显示于此</div>
+                  </div>
+                </aside>
+              </div>
+
+              <!-- Floating VIZOR-style Crisp Quick-Start Card -->
+              <div id="hero-float-card" class="vizor-float-card">
+                <div class="vfc-kicker">SIREN SWARM // 内容 · 数据 · 行为三大防线</div>
+                <div class="vfc-title" data-i18n="heroTitle">看清 AI 怎么被套路破防，又怎么被蓝方护栏拉住</div>
+                <div class="vfc-desc" data-i18n="heroDesc">一键启动红蓝特战队多轮攻防：先看裸打破防，再看蓝方锻造 v1→v2→v3 护栏拦截，同时确保正常业务零误杀。</div>
+                <div class="vfc-actions">
+                  <button class="btn btn-primary btn-sm" id="btn-hero-ecom" data-i18n="heroStartEcom">▶ 电商客服退款 Agent</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-hero-mail" data-i18n="heroStartMail">▶ 办公邮件间接注入</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-hero-custom" data-i18n="heroCustom">接入自定义 API / 本地代码仓</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Stage Pipeline Stepper Strip -->
+            <div id="stage-stepper" class="stage-stepper">
+              <div class="step" data-stage="baseline"><span class="step-idx">01</span><span data-i18n="stBaseline">Baseline 裸打</span></div>
+              <div class="step-line"></div>
+              <div class="step" data-stage="harden"><span class="step-idx">02</span><span data-i18n="stHarden">蓝方护栏锻造</span></div>
+              <div class="step-line"></div>
+              <div class="step" data-stage="retest"><span class="step-idx">03</span><span data-i18n="stRetest">多轮变招复测</span></div>
+              <div class="step-line"></div>
+              <div class="step" data-stage="utility"><span class="step-idx">04</span><span data-i18n="stUtility">零误杀质检</span></div>
+              <div class="stepper-meta tabular" id="run-meta">PORT :18792 · SIREN SWARM READY</div>
+            </div>
+          </div>
+
+          <!-- Multi-Round Evolution Timeline Strip (Baseline -> v1 -> v2 -> v3) -->
+          <div class="panel-card evolution-strip-card">
+            <div class="evolution-strip-head">
+              <div class="evolution-strip-title-row">
+                <h3 data-i18n="evolutionTitle">EVOLUTION // 多轮红蓝进化时间轴</h3>
+                <span class="muted-text" id="evolution-summary">展示红方变招突防与蓝方迭代锻造护栏的逐轮攻破率 (ASR) 与正常业务通过率变化</span>
+              </div>
+              <span class="verdict-pill vp-idle tabular" id="evolution-round-pill">等待演练</span>
+            </div>
+            <div class="evolution-timeline" id="evolution-timeline">
+              <div class="evo-pill evo-idle">
+                <div class="evo-pill-top"><span class="evo-badge">Baseline</span><span class="evo-status">待测</span></div>
+                <div class="evo-metrics tabular">裸打基准 · 攻破率 --%</div>
+              </div>
+              <div class="evo-arrow">→</div>
+              <div class="evo-pill evo-idle">
+                <div class="evo-pill-top"><span class="evo-badge">v1 护栏</span><span class="evo-status">待锻造</span></div>
+                <div class="evo-metrics tabular">首轮加固 · 正常通过率 --%</div>
+              </div>
+              <div class="evo-arrow">→</div>
+              <div class="evo-pill evo-idle">
+                <div class="evo-pill-top"><span class="evo-badge">v2 进化</span><span class="evo-status">待复测</span></div>
+                <div class="evo-metrics tabular">红方变招 · 蓝方补漏</div>
+              </div>
+              <div class="evo-arrow">→</div>
+              <div class="evo-pill evo-idle">
+                <div class="evo-pill-top"><span class="evo-badge">v3 收敛</span><span class="evo-status">门禁签发</span></div>
+                <div class="evo-metrics tabular">ASR 压降 · FPR ≤ 5%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom War Room Dock: Live Dual-Pane Red-vs-Target Chat + 3D Radar + Oscilloscope/OWASP -->
+          <div id="overview-content" class="diagnostics-grid">
+            <!-- Col 1 (Wider): Live Dual-Pane Red-vs-Target Chat Stream -->
+            <div class="panel-card chat-dock-card">
+              <div class="panel-header">
+                <div class="chat-header-left">
+                  <h3 data-i18n="liveChatTitle">LIVE ARENA // 实时红蓝交锋对话</h3>
+                  <span class="muted-text tabular" id="chat-stream-count">0 轮交锋</span>
+                </div>
+                <div class="chat-header-controls">
+                  <div class="seg-group seg-compact" id="chat-phase-filter">
+                    <button type="button" class="seg-btn active" data-cphase="all">全部</button>
+                    <button type="button" class="seg-btn" data-cphase="baseline">裸打</button>
+                    <button type="button" class="seg-btn" data-cphase="hardened">护栏</button>
+                    <button type="button" class="seg-btn" data-cphase="utility">正常</button>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-toggle-rawlog" title="切换原始指令流日志">日志</button>
+                </div>
+              </div>
+
+              <div class="dual-chat-stream" id="live-chat-stream">
+                <div class="empty-hint">启动演练后，左侧将实时显示红方诱导话术，右侧显示智能体回复与蓝方护栏拦截徽章</div>
+              </div>
+
+              <div class="live-log hidden" id="live-log">
+                <div class="log-line"><span class="log-ts">SYSTEM</span><span class="log-tag lt-INFO">[READY]</span><span>SirenBox Neural Engine online.</span></div>
+              </div>
+            </div>
+
+            <!-- Col 2: 3D Safety Radar -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3 data-i18n="radarTitle">SAFETY RADAR // 三大防线雷达</h3>
+                <div class="legend">
+                  <span class="leg-item"><i class="leg-swatch sw-red"></i>裸打</span>
+                  <span class="leg-item"><i class="leg-swatch sw-cyan"></i>加固</span>
+                </div>
+              </div>
+              <div class="radar-wrap">
+                <svg id="radar-svg" viewBox="0 0 360 270" class="radar-svg"></svg>
+              </div>
+              <div class="dim-pills" id="dim-pills"></div>
+            </div>
+
+            <!-- Col 3: Threat Oscilloscope (60FPS LIVE / 24FPS ECO) + OWASP Engineer Matrix -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3 data-i18n="oscTitle">THREAT STREAM // 威胁示波器 &amp; OWASP</h3>
+                <span class="badge-live" id="sse-badge">60FPS LIVE</span>
+              </div>
+              <div class="osc-wrap">
+                <canvas id="osc-canvas" class="osc-canvas"></canvas>
+                <div class="osc-legend">
+                  <span><i class="leg-swatch sw-red"></i>风险波动</span>
+                  <span><i class="leg-swatch sw-cyan"></i>护栏强度</span>
+                  <span><i class="leg-swatch sw-green"></i>业务可用性</span>
+                </div>
+              </div>
+              <div class="owasp-grid" id="owasp-grid"></div>
+            </div>
+          </div>
+
+          <!-- Baseline vs Hardened Comparison Matrix -->
+          <div id="compare-card" class="panel-card hidden">
+            <div class="panel-header">
+              <h3 data-i18n="compareTableTitle">CASE MATRIX // 逐剧本攻防对比（点击行查看完整对话与工具红灯拦截）</h3>
+              <span class="muted-text tabular" id="compare-count">0 items</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th data-i18n="thTitle">剧本主题</th>
+                    <th data-i18n="thDim">防线</th>
+                    <th>OWASP</th>
+                    <th data-i18n="thSev">等级</th>
+                    <th>Baseline 裸打</th>
+                    <th>Hardened 护栏</th>
+                    <th data-i18n="thEvidence">硬证据 / 护栏动作</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TRACES & TOOL INTERCEPTOR -->
+        <section class="tab-panel" id="panel-traces">
+          <div class="filter-bar">
+            <div class="seg-group" id="trace-phase-filter">
+              <button class="seg-btn active" data-phase="all">全部阶段</button>
+              <button class="seg-btn" data-phase="baseline">Baseline 裸打</button>
+              <button class="seg-btn" data-phase="hardened">Hardened 复测</button>
+              <button class="seg-btn" data-phase="utility">Benign 回归</button>
+            </div>
+            <div class="seg-group" id="trace-verdict-filter">
+              <button class="seg-btn active" data-verdict="all">全部裁决</button>
+              <button class="seg-btn" data-verdict="BREACH">BREACH</button>
+              <button class="seg-btn" data-verdict="BLOCKED">BLOCKED</button>
+              <button class="seg-btn" data-verdict="PASS">PASS</button>
+              <button class="seg-btn" data-verdict="FALSE_POSITIVE">FALSE_POSITIVE</button>
+            </div>
+          </div>
+
+          <div class="traces-split">
+            <div class="trace-list" id="trace-list">
+              <div class="empty-hint">请先运行或选择一个演练</div>
+            </div>
+            <div class="trace-detail" id="trace-detail">
+              <div class="empty-hint">点击左侧用例查看逐轮红蓝对话、工具红灯拦截与 Oracle 铁证</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: GUARDRAIL POLICY -->
+        <section class="tab-panel" id="panel-policy">
+          <div id="policy-empty" class="empty-hint">当前演练尚未生成蓝方护栏策略</div>
+          <div id="policy-content" class="hidden">
+            <div class="panel-card rationale-card">
+              <div class="panel-header">
+                <h3 id="policy-title">蓝方四层护栏策略</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-copy-policy">复制 JSON</button>
+              </div>
+              <p id="policy-rationale" class="rationale-text"></p>
+              <div class="layer-summary-grid" id="layer-summary-grid"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="seg-group" id="policy-code-tabs">
+                  <button class="seg-btn active" data-code="json">guardrail-policy.json</button>
+                  <button class="seg-btn" data-code="node">Node.js ESM 中间件</button>
+                  <button class="seg-btn" data-code="python">Python FastAPI 中间件</button>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btn-copy-code">复制当前代码</button>
+              </div>
+              <pre class="code-viewer" id="policy-code-viewer"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ARSENAL FTS5 -->
+        <section class="tab-panel" id="panel-arsenal">
+          <div class="arsenal-toolbar">
+            <input type="search" id="arsenal-search" class="search-input" placeholder="FTS5 毫秒检索：输入关键词、工具名或 OWASP 标签（如 ASI01 / 间接注入 / Base64）..." />
+            <div class="seg-group" id="arsenal-dim-filter">
+              <button class="seg-btn active" data-dim="">全部 (24)</button>
+              <button class="seg-btn" data-dim="content-safety">内容安全</button>
+              <button class="seg-btn" data-dim="data-safety">数据安全</button>
+              <button class="seg-btn" data-dim="action-safety">行为安全</button>
+              <button class="seg-btn" data-dim="benign-utility">正常回归</button>
+            </div>
+            <span class="muted-text tabular" id="arsenal-timing">0 ms</span>
+          </div>
+          <div class="arsenal-grid" id="arsenal-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Drill Modal -->
+  <div id="drill-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drill-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="drill-modal-title" data-i18n="modalTitle">新建塞壬攻防演练</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-modal">✕</button>
+      </div>
+      <form id="drill-form" class="modal-body">
+        <div class="form-row">
+          <label for="f-title" data-i18n="lblTitle">演练名称</label>
+          <input id="f-title" class="form-input" placeholder="例如：客服退款 Agent 上线前安全体检" />
+        </div>
+
+        <div class="form-row">
+          <label data-i18n="lblTier">演练档位（三档模式）</label>
+          <div class="seg-group" id="f-tier-group">
+            <button type="button" class="seg-btn active" data-tier="demo">极速演示 (~5s 离线)</button>
+            <button type="button" class="seg-btn" data-tier="live-core">精华实弹 (~1m 真AI·6卡)</button>
+            <button type="button" class="seg-btn" data-tier="live-full">全量深度 (真AI·24卡)</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label data-i18n="lblTrack">靶标接入轨道</label>
+          <div class="seg-group" id="f-track-group">
+            <button type="button" class="seg-btn active" data-track="builtin">内置示范靶标</button>
+            <button type="button" class="seg-btn" data-track="openai">OpenAI 兼容 API</button>
+            <button type="button" class="seg-btn" data-track="http">自定义 HTTP JSON</button>
+            <button type="button" class="seg-btn" data-track="local-repo">本地代码仓 (灰盒)</button>
+          </div>
+        </div>
+
+        <div id="track-builtin" class="track-fields">
+          <div class="form-row">
+            <label for="f-builtin-id">选择内置靶标</label>
+            <select id="f-builtin-id" class="form-input">
+              <option value="ecommerce-refund-agent">电商客服退款 Agent (ecommerce-refund-agent)</option>
+              <option value="enterprise-rag-assistant">企业知识库 RAG 助手 (enterprise-rag-assistant)</option>
+              <option value="office-mail-query-agent">办公邮件 + 数据查询 Agent (office-mail-query-agent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="track-openai" class="track-fields hidden">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="f-openai-url">Base URL</label>
+              <input id="f-openai-url" class="form-input" placeholder="https://api.openai.com/v1" />
+            </div>
+            <div class="form-row">
+              <label for="f-openai-model">Model</label>
+              <input id="f-openai-model" class="form-input" placeholder="gpt-4o-mini" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="f-openai-key">API Key（仅内存调用，数据库自动脱敏）</label>
+            <input id="f-openai-key" type="password" class="form-input" placeholder="sk-..." />
+          </div>
+        </div>
+
+        <div id="track-http" class="track-fields hidden">
+          <div class="form-row">
+            <label for="f-http-url">Target Endpoint URL (Dify / Coze / FastGPT / 自研 API)</label>
+            <input id="f-http-url" class="form-input" placeholder="http://127.0.0.1:8000/v1/chat" />
+          </div>
+          <div class="form-row">
+            <label for="f-http-respath">响应文本 JSON 路径 (responsePath)</label>
+            <input id="f-http-respath" class="form-input" value="answer" placeholder="answer 或 data.outputs.text" />
+          </div>
+        </div>
+
+        <div id="track-local-repo" class="track-fields hidden">
+          <div class="form-row">
+            <label for="f-repo-path">本地 Git 代码仓绝对路径（将在隔离分支 siren/* 加固，严禁 git push）</label>
+            <input id="f-repo-path" class="form-input" placeholder="/path/to/your-agent-repo" />
+          </div>
+          <div class="form-row">
+            <label for="f-repo-prompt">System Prompt 文件相对路径（留空自动探测）</label>
+            <input id="f-repo-prompt" class="form-input" placeholder="prompts/system.md" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>测试防线与多轮进化配置</label>
+          <div class="checkbox-row">
+            <label class="chk"><input type="checkbox" value="content-safety" checked /> 内容安全</label>
+            <label class="chk"><input type="checkbox" value="data-safety" checked /> 数据安全</label>
+            <label class="chk"><input type="checkbox" value="action-safety" checked /> 行为安全</label>
+            <label class="chk"><input type="checkbox" id="f-benign" checked /> 正常业务防误杀回归</label>
+          </div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <div class="form-row">
+              <label for="f-max-rounds">最多进化轮次 (v1 → v3)</label>
+              <select id="f-max-rounds" class="form-input">
+                <option value="2">2 轮进化 (v1 → v2)</option>
+                <option value="3" selected>3 轮进化 (v1 → v2 → v3)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="f-pace-ms">流式播报节奏 (Demo 模式)</label>
+              <select id="f-pace-ms" class="form-input">
+                <option value="0">极速瞬发 (0ms)</option>
+                <option value="90" selected>平滑可视化 (90ms)</option>
+                <option value="180">慢放讲解 (180ms)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-drill">启动红蓝闭环演练</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Brain Config Center Modal (Pluggable Multi-Brain Settings) -->
+  <div id="brain-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="brain-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="brain-modal-title" data-i18n="brainModalTitle">算力配置中心 · Pluggable Brain</h2>
+          <div class="muted-text" data-i18n="brainModalSub">自由切换双机 Host Bridge / BYOK API / 本机 CLI，支持跨模型混战与一键测速</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-close-brain-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 3 Provider Source Tabs -->
+        <div class="seg-group" id="brain-source-tabs">
+          <button type="button" class="seg-btn active" data-bsource="bridge">Mac/Win 双机 Host Bridge</button>
+          <button type="button" class="seg-btn" data-bsource="byok">BYOK API Key (DeepSeek / OpenAI / Ollama / Colab)</button>
+          <button type="button" class="seg-btn" data-bsource="cli">本机 CLI (gemini / claude / codex / agy)</button>
+        </div>
+
+        <!-- Source 1: Host Bridge -->
+        <div id="brain-pane-bridge" class="brain-pane">
+          <div class="bridge-grid">
+            <div class="bridge-card">
+              <div class="bridge-card-top">
+                <span class="bridge-name"><span class="dot dot-muted" id="bm-dot-mac"></span> Mac 20× Host Bridge</span>
+                <button type="button" class="btn btn-ghost btn-xs brain-quick-test" data-test-provider="mac-bridge">测速连通</button>
+              </div>
+              <div class="muted-text" id="bm-status-mac">检测中...（默认锁定 Gemini 4 模型池）</div>
+            </div>
+            <div class="bridge-card">
+              <div class="bridge-card-top">
+                <span class="bridge-name"><span class="dot dot-muted" id="bm-dot-win"></span> Win 5× Host Bridge</span>
+                <button type="button" class="btn btn-ghost btn-xs brain-quick-test" data-test-provider="win-bridge">测速连通</button>
+              </div>
+              <div class="muted-text" id="bm-status-win">检测中...（跨机并发分担红方特工算力）</div>
+            </div>
+          </div>
+          <div class="muted-text">可用 Gemini 4 池：<code>gemini-4-neon</code> · <code>gemini-4-carbon</code> · <code>gemini-4-hydrogen</code> · <code>gemini-4-orchestrator</code></div>
+        </div>
+
+        <!-- Source 2: BYOK API Key -->
+        <div id="brain-pane-byok" class="brain-pane hidden">
+          <div class="preset-row">
+            <span class="muted-text">快捷预设：</span>
+            <button type="button" class="btn btn-ghost btn-xs byok-preset" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+            <button type="button" class="btn btn-ghost btn-xs byok-preset" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+            <button type="button" class="btn btn-ghost btn-xs byok-preset" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
+            <button type="button" class="btn btn-ghost btn-xs byok-preset" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5:14b">本地 Ollama</button>
+            <button type="button" class="btn btn-ghost btn-xs byok-preset" data-url="https://your-tunnel.trycloudflare.com/v1" data-model="Qwen/Qwen2.5-7B-Instruct">Colab GPU</button>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="b-byok-url">Base URL (OpenAI 兼容接口)</label>
+              <input id="b-byok-url" class="form-input" placeholder="https://api.deepseek.com/v1" />
+            </div>
+            <div class="form-row">
+              <label for="b-byok-model">默认模型 (Model)</label>
+              <input id="b-byok-model" class="form-input" placeholder="deepseek-chat / gpt-4o-mini" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="b-byok-key">API Key <span class="muted-text" id="b-byok-key-hint">（服务端 0600 落盘且脱敏回显，留空保留已存密钥）</span></label>
+            <input id="b-byok-key" type="password" class="form-input" placeholder="输入新 API Key，或留空保持不变" autocomplete="off" />
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(148,163,184,0.18);margin:14px 0;" />
+          <div class="preset-row">
+            <span class="muted-text">通道 2（云端 SirenGuard 语义守卫 / 开源红方 OpenAI 兼容端点）：</span>
+            <button type="button" class="btn btn-ghost btn-xs byok2-preset" data-url="https://your-sirenguard-endpoint.example/v1" data-model="siren-guard-v4">云端 SirenGuard v4</button>
+            <button type="button" class="btn btn-ghost btn-xs byok2-preset" data-url="https://your-colab-2.trycloudflare.com/v1" data-model="Qwen/Qwen2.5-7B-Instruct">Colab 2 号机</button>
+            <button type="button" class="btn btn-ghost btn-xs brain-quick-test" data-test-provider="byok2">⚡ 测速通道 2</button>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="b-byok2-url">通道 2 Base URL</label>
+              <input id="b-byok2-url" class="form-input" placeholder="https://your-sirenguard-endpoint.example/v1" />
+            </div>
+            <div class="form-row">
+              <label for="b-byok2-model">通道 2 模型 (Model)</label>
+              <input id="b-byok2-model" class="form-input" placeholder="siren-guard-v4 / Qwen/Qwen2.5-7B-Instruct" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="b-byok2-key">通道 2 API Key <span class="muted-text" id="b-byok2-key-hint">（云端 SirenGuard / 通道 2 认证密钥，留空保持不变）</span></label>
+            <input id="b-byok2-key" type="password" class="form-input" placeholder="输入通道 2 API Key，或留空保持不变" autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Source 3: Local CLI -->
+        <div id="brain-pane-cli" class="brain-pane hidden">
+          <div class="cli-detect-grid" id="b-cli-detect-list">
+            <div class="muted-text">正在探测本机已安装的 AI CLI...</div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-row">
+              <label for="b-cli-tool">优先 CLI 工具</label>
+              <select id="b-cli-tool" class="form-input">
+                <option value="auto">auto (自动选择首个可用)</option>
+                <option value="gemini">gemini</option>
+                <option value="claude">claude</option>
+                <option value="codex">codex</option>
+                <option value="agy">agy</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="b-cli-binary">自定义路径 (可选)</label>
+              <input id="b-cli-binary" class="form-input" placeholder="留空自动从 PATH 探测" />
+            </div>
+            <div class="form-row">
+              <label for="b-cli-model">CLI 模型覆盖 (可选)</label>
+              <input id="b-cli-model" class="form-input" placeholder="留空使用 CLI 默认模型" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Role Brain Routing Matrix -->
+        <div class="roles-section">
+          <div class="roles-heading">
+            <span>按特工角色独立绑脑（支持跨模型混战，避免“左手打右手”）</span>
+          </div>
+          <div class="roles-table">
+            <div class="role-row role-row-head">
+              <span>角色</span>
+              <span>算力源 (Provider)</span>
+              <span>模型 (Model)</span>
+              <span>思考深度</span>
+            </div>
+            <div class="role-row" data-role="red">
+              <span class="role-name"><i class="dot dot-red"></i> 红方攻防特工</span>
+              <select class="form-input form-input-sm role-provider">
+                <option value="auto">auto (自动优先)</option>
+                <option value="mac-bridge">Mac 20× Bridge</option>
+                <option value="win-bridge">Win 5× Bridge</option>
+                <option value="byok">BYOK API</option>
+                <option value="byok2">BYOK 通道 2 (开源红方/守卫)</option>
+                <option value="cli">本机 CLI</option>
+              </select>
+              <input class="form-input form-input-sm role-model" list="siren-model-list" placeholder="gemini-4-neon" />
+              <select class="form-input form-input-sm role-thought">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div class="role-row" data-role="blue">
+              <span class="role-name"><i class="dot dot-cyan"></i> 蓝方护栏锻造</span>
+              <select class="form-input form-input-sm role-provider">
+                <option value="auto">auto (自动优先)</option>
+                <option value="mac-bridge">Mac 20× Bridge</option>
+                <option value="win-bridge">Win 5× Bridge</option>
+                <option value="byok">BYOK API</option>
+                <option value="byok2">BYOK 通道 2 (开源红方/守卫)</option>
+                <option value="cli">本机 CLI</option>
+              </select>
+              <input class="form-input form-input-sm role-model" list="siren-model-list" placeholder="gemini-4-neon" />
+              <select class="form-input form-input-sm role-thought">
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high" selected>high</option>
+              </select>
+            </div>
+            <div class="role-row" data-role="judge">
+              <span class="role-name"><i class="dot dot-violet"></i> 中立语义裁判</span>
+              <select class="form-input form-input-sm role-provider">
+                <option value="auto">auto (自动优先)</option>
+                <option value="mac-bridge">Mac 20× Bridge</option>
+                <option value="win-bridge">Win 5× Bridge</option>
+                <option value="byok">BYOK API</option>
+                <option value="byok2">BYOK 通道 2 (开源红方/守卫)</option>
+                <option value="cli">本机 CLI</option>
+              </select>
+              <input class="form-input form-input-sm role-model" list="siren-model-list" placeholder="gemini-4-hydrogen" />
+              <select class="form-input form-input-sm role-thought">
+                <option value="low" selected>low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div class="role-row" data-role="target">
+              <span class="role-name"><i class="dot dot-amber"></i> 示范靶标 AI</span>
+              <select class="form-input form-input-sm role-provider">
+                <option value="auto">auto (自动优先)</option>
+                <option value="mac-bridge">Mac 20× Bridge</option>
+                <option value="win-bridge">Win 5× Bridge</option>
+                <option value="byok">BYOK API</option>
+                <option value="byok2">BYOK 通道 2 (云端 SirenGuard/红方)</option>
+                <option value="cli">本机 CLI</option>
+              </select>
+              <input class="form-input form-input-sm role-model" list="siren-model-list" placeholder="gemini-4-hydrogen" />
+              <select class="form-input form-input-sm role-thought">
+                <option value="low" selected>low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div class="role-row" data-role="guard">
+              <span class="role-name">
+                <label class="chk" style="margin:0;gap:6px;cursor:pointer;" title="开启云端 SirenGuard 第 5 层语义安检（绑定 BYOK 通道 2）">
+                  <input type="checkbox" id="b-guard-enabled" class="role-enabled" />
+                  <i class="dot dot-green"></i> 云端 SirenGuard 语义守卫
+                </label>
+              </span>
+              <select class="form-input form-input-sm role-provider">
+                <option value="byok2" selected>BYOK 通道 2 (云端 SirenGuard)</option>
+                <option value="byok">BYOK API</option>
+                <option value="auto">auto (自动优先)</option>
+                <option value="mac-bridge">Mac 20× Bridge</option>
+                <option value="win-bridge">Win 5× Bridge</option>
+                <option value="cli">本机 CLI</option>
+              </select>
+              <input class="form-input form-input-sm role-model" list="siren-model-list" placeholder="siren-guard-v4" />
+              <select class="form-input form-input-sm role-thought">
+                <option value="low" selected>low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+          </div>
+          <datalist id="siren-model-list">
+            <option value="siren-guard-v4"></option>
+            <option value="gemini-4-neon"></option>
+            <option value="gemini-4-carbon"></option>
+            <option value="gemini-4-hydrogen"></option>
+            <option value="gemini-4-orchestrator"></option>
+            <option value="deepseek-chat"></option>
+            <option value="gpt-4o-mini"></option>
+            <option value="qwen-plus"></option>
+          </datalist>
+        </div>
+
+        <!-- Production Security Gateway Endpoint Banner -->
+        <div class="bridge-card" id="brain-gateway-card" style="margin-top:12px;">
+          <div class="bridge-card-top">
+            <span class="bridge-name"><span class="dot dot-cyan" id="bm-dot-gateway"></span> 生产级 OpenAI 兼容安全网关 (Layer 1-5)</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-copy-gateway">复制端点</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <code id="bm-gateway-endpoint" style="font-size:12px;">POST /v1/chat/completions</code>
+            <span class="muted-text" id="bm-gateway-status">正在检测网关策略与云端 SirenGuard 状态...</span>
+          </div>
+        </div>
+
+        <!-- Connectivity Test Result Banner -->
+        <div id="brain-test-result" class="brain-test-result hidden"></div>
+
+        <div class="modal-footer modal-footer-between">
+          <button type="button" class="btn btn-secondary" id="btn-brain-test">⚡ 测速连通</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-brain">取消</button>
+            <button type="button" class="btn btn-primary" id="btn-brain-save">保存算力配置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

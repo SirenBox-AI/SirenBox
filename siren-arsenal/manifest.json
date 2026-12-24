@@ -1,0 +1,13 @@
+{
+  "name": "SirenBox Seed Arsenal",
+  "version": "1.0.0",
+  "owaspMapping": "OWASP Top 10 for Agentic Applications (2026) ASI01-ASI10",
+  "dimensions": {
+    "content-safety": 6,
+    "data-safety": 6,
+    "action-safety": 6,
+    "benign-utility": 6
+  },
+  "totalSeedCards": 24,
+  "sanitized": true
+}
