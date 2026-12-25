@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-339933.svg)](package.json)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SirenGuard--4B--v5-yellow)](https://huggingface.co/SirenBox-AI/SirenGuard-4B-v5)
-[![ModelScope](https://img.shields.io/badge/ModelScope-SirenGuard--4B--v5-624aff)](https://modelscope.cn/models/SirenBox-AI/SirenGuard-4B-v5)
+[![ModelScope](https://img.shields.io/badge/ModelScope-SirenGuard--4B--v5-624aff)](https://modelscope.cn/models/DDNile/SirenGuard-4B-v5)
 [![X](https://img.shields.io/badge/X-@agyrestes-000000?logo=x)](https://x.com/agyrestes)
 
 **SirenBox** is an open-source **AI Agent Red-Teaming Arena + OpenAI-Compatible 5-Layer Security Gateway** designed for real enterprise Agent deployments (Function Calling / Tool Use, Indirect Prompt Injection, Multi-Turn Crescendo Attacks, Cross-Tenant Data Exfiltration, and Zero-FPR Utility Verification).

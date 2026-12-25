@@ -5,7 +5,7 @@
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SirenGuard--4B--v5-yellow)](https://huggingface.co/SirenBox-AI/SirenGuard-4B-v5)
-[![ModelScope](https://img.shields.io/badge/魔搭%20ModelScope-SirenGuard--4B--v5-624aff)](https://modelscope.cn/models/SirenBox-AI/SirenGuard-4B-v5)
+[![ModelScope](https://img.shields.io/badge/魔搭%20ModelScope-SirenGuard--4B--v5-624aff)](https://modelscope.cn/models/DDNile/SirenGuard-4B-v5)
 [![X](https://img.shields.io/badge/X-@agyrestes-000000?logo=x)](https://x.com/agyrestes)
 
 **SirenBox（塞壬之盒）** 是一套面向真实企业级 AI Agent（智能体）的 **开源红蓝攻防演练场 + OpenAI 兼容五层透明安全网关**，完整覆盖 **内容安全 / 数据安全 / 行为工具安全** 与 **OWASP Top 10 for Agentic Applications (ASI01–ASI10)**，并配套开源 **2.5GB 离线可部署独立安全守卫模型 `SirenGuard-4B-v5`**，不绑死底模，可保护 GPT / Gemini / DeepSeek / Qwen 或任意私有化大模型。
