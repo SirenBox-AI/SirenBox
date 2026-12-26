@@ -7,7 +7,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-339933.svg)](package.json)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SirenGuard--4B--v5-yellow)](https://huggingface.co/SirenBox-AI/SirenGuard-4B-v5)
 [![ModelScope](https://img.shields.io/badge/ModelScope-SirenGuard--4B--v5-624aff)](https://modelscope.cn/models/DDNile/SirenGuard-4B-v5)
-[![X](https://img.shields.io/badge/X-@agyrestes-000000?logo=x)](https://x.com/agyrestes)
+[![X](https://img.shields.io/badge/X-@Antigravity__res-000000?logo=x)](https://x.com/Antigravity_res)
 
 **SirenBox** is an open-source **AI Agent Red-Teaming Arena + OpenAI-Compatible 5-Layer Security Gateway** designed for real enterprise Agent deployments (Function Calling / Tool Use, Indirect Prompt Injection, Multi-Turn Crescendo Attacks, Cross-Tenant Data Exfiltration, and Zero-FPR Utility Verification).
 
@@ -106,7 +106,7 @@ node scripts/eval-l3-public-benchmarks.mjs \
 ## 🤝 Contact & Free 30-Case Agent Security Audit
 
 Building production AI Agents (customer support, finance, legal, Dify/MCP workflows) and want a quick red-team check?
-- Follow build-in-public updates on X: **[@agyrestes](https://x.com/agyrestes)**
+- Follow build-in-public updates on X: **[@Antigravity_res](https://x.com/Antigravity_res)**
 - Open an Issue or Discussion in this repository for integration questions or security benchmarking requests.
 
 ## 📄 License
